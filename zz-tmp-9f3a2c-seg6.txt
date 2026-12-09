@@ -1,0 +1,35 @@
+der();document.getElementById('em').focus();return}st.emailErr=false;go('#/login/sent')}});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&st.pop){st.pop=false;render()}else if(e.key==='Escape'&&route()[0]==='reports'&&route()[1])closeDrawer();
+ const row=e.target.closest&&e.target.closest('tr.go');if(row&&(e.key==='Enter'||e.key===' ')){e.preventDefault();row.click()}
+ const tab=e.target.closest&&e.target.closest('[role="tab"]');if(tab&&(e.key==='ArrowRight'||e.key==='ArrowLeft')){const list=[...tab.parentElement.querySelectorAll('[role="tab"]')];const i=list.indexOf(tab);const n=list[(i+(e.key==='ArrowRight'?1:-1)+list.length)%list.length];n.click();setTimeout(()=>{const x=document.querySelector(`[role="tab"][data-v="${n.dataset.v}"]`);x&&x.focus()},0)}
+});
+let lastTop='';window.addEventListener('hashchange',()=>{st.pop=false;const r=route(),top=r[0];if(!(top==='reports'&&lastTop==='reports')){window.scrollTo(0,0);enterNext=true}lastTop=top;render();const d=document.querySelector('.drawer');if(d){const c=d.querySelector('[data-a="dclose"]');c&&c.focus()}document.body.style.overflow=d?'hidden':''});
+
+/* Prototype controls: not part of the product */
+function renderProto(){
+ const el=document.getElementById('proto-root');
+ el.innerHTML=`<div class="proto"><button data-a="proto-toggle" aria-expanded="${st.proto}">Prototype controls</button>${st.proto?`<div class="box" role="group" aria-label="Prototype controls">
+ <div><div class="lbl" style="margin-bottom:6px">Signed in as</div><div class="seg">${[['principal','Principal'],['am','Account Manager']].map(([v,l])=>`<button data-a="proto-role" data-v="${v}" aria-pressed="${st.role===v}">${l}</button>`).join('')}</div></div>
+ <div><div class="lbl" style="margin-bottom:6px">Theme</div><div class="seg">${[['light','Light'],['dark','Dark']].map(([v,l])=>`<button data-a="proto-theme" data-v="${v}" aria-pressed="${theme===v}">${l}</button>`).join('')}</div></div>
+ <div><div class="lbl" style="margin-bottom:6px">Live state</div><div class="seg">${[['on','On air'],['empty','Empty'],['stale','Delayed']].map(([v,l])=>`<button data-a="proto-live" data-v="${v}" aria-pressed="${st.live===v}">${l}</button>`).join('')}</div></div>
+ <div><div class="lbl" style="margin-bottom:6px">Jump to</div><div class="links">${[['#/login','Login'],['#/login/sent','Link sent'],['#/live','Live'],['#/reports','Reports'],['#/reports/s2','Report detail'],['#/periodic','Periodic'],['#/review','Internal review']].map(([h,l])=>`<button data-a="proto-go" data-v="${h}">${l}</button>`).join('')}</div></div>
+ <p class="muted" style="font-size:11px;line-height:14px">All figures are synthetic sample data. Brand and host names are invented.</p></div>`:''}</div>`;
+}
+/* Live tick: the figures move a little every few seconds and flash once, so a changing number is never silent. */
+function liveTick(){
+ if(document.hidden||route()[0]!=='live'&&route().length&&route()[0]!=='')return;
+ if(st.live!=='on')return;
+ LIVE.forEach((l,i)=>{l.gmv+=Math.round(40000+Math.random()*140000);if(Math.random()>.5){l.orders+=1;if(l.buyers!=null)l.buyers+=1}});
+ const chs=st.channel==='all'?LIVE:LIVE.filter(l=>l.ch.toLowerCase().startsWith(st.channel));
+ const g=k=>chs.reduce((a,c)=>a+(c[k]||0),0);
+ const set=(k,t)=>{const e=document.querySelector(`[data-k="${k}"]`);if(!e||e.textContent===t)return;e.textContent=t;e.classList.remove('tick');void e.offsetWidth;e.classList.add('tick')};
+ set('sales',rpc(g('gmv')));set('orders',num(g('orders')));{const sv=sumBV(chs);if(sv.viewers)set('v2b',pc(sv.buyers/sv.viewers*100,2));}
+ chs.forEach(c=>set('gmv-'+c.studio.replace(' ',''),rp(c.gmv)));
+}
+if(/capture/.test(location.search))document.documentElement.classList.add('capture');else setInterval(liveTick,4000);
+
+lastTop=route()[0];render();if(document.querySelector('.drawer'))document.body.style.overflow='hidden';
+</script>
+</body>
+</html>
